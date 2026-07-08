@@ -153,7 +153,15 @@ const VisualBuilder = () => {
                   <LogOut size={14} />
                 </button>
               </div>
-            ) : null}
+            ) : (
+              <button
+                onClick={() => setLoginModalOpen(true)}
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.05] text-gray-300 hover:text-white hover:bg-white/[0.06] text-[11px] font-bold transition-all ml-4"
+              >
+                <User size={12} />
+                Login
+              </button>
+            )}
             
             <button
               onClick={() => setExportModalOpen(true)}
