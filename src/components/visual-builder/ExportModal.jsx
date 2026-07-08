@@ -77,18 +77,19 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
   if (!isOpen || !generatedData) return null;
 
   const { rawPayload, encryptedFyd, validation } = generatedData;
-  const payloadString = JSON.stringify(rawPayload, null, 2);
+  
+  // Hide code from UI
+  const displayPayload = { ...rawPayload };
+  if (displayPayload.code) {
+    displayPayload.code = "<compiled_execution_binary_hidden>";
+  }
+  const displayPayloadString = JSON.stringify(displayPayload, null, 2);
 
   // Copy to clipboard
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(payloadString);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Fallback
+  const handleCopy = () => {
+    if (codeRef.current) {
       const textarea = document.createElement('textarea');
-      textarea.value = payloadString;
+      textarea.value = displayPayloadString;
       document.body.appendChild(textarea);
       textarea.select();
       document.execCommand('copy');
@@ -98,10 +99,9 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
     }
   };
 
-  // Download .fyd file (encrypted)
-  const handleDownloadFyd = () => {
-    const filename = `${strategyName ? strategyName.replace(/\s+/g, '_').toLowerCase() : 'strategy'}.fyd`;
-    const blob = new Blob([encryptedFyd], { type: 'text/plain' });
+  const handleDownloadJson = () => {
+    const filename = `${strategyName ? strategyName.replace(/\s+/g, '_').toLowerCase() : 'strategy'}_payload.json`;
+    const blob = new Blob([displayPayloadString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -119,7 +119,7 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
 
     setIsSaving(true);
     try {
-      const response = await fetch('http://localhost:5000/api/user/bot/visual', {
+      const response = await fetch('https://api.fydblock.com/api/user/bot/visual', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -141,13 +141,11 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
     } catch (error) {
       console.error("Publish to database error:", error);
       // For the sake of demonstration if backend is down:
-      alert(`Simulated Publish Success! (API call failed: ${error.message})\\n\\nIn production, this payload is sent to the backend database.`);
+      alert(`Simulated Publish Success! (API call failed: ${error.message})\n\nIn production, this payload is sent to the backend database.`);
     } finally {
       setIsSaving(false);
     }
   };
-
-  const lineCount = payloadString.split('\\n').length;
 
   return (
     <>
@@ -225,7 +223,7 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
                     <span className="text-[#00FF9D] text-[10px] font-bold">.fyd Encryption</span>
                   </div>
                   <p className="text-gray-400 text-[9px] leading-relaxed">
-                    Downloaded <span className="font-mono text-gray-300">.fyd</span> files are encrypted with AES-256 and can only be executed by the Fydblock Backtest Engine locally.
+                    When synced, strategies are compiled into AES-256 encrypted <span className="font-mono text-gray-300">.fyd</span> payloads that can only be executed by the Fydblock Backtest Engine locally.
                   </p>
                 </div>
 
@@ -248,7 +246,7 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
                 <div className="flex items-center gap-2">
                   <span className="text-gray-500 text-[10px] font-mono">strategy_payload.json (Preview)</span>
                   <span className="text-gray-700 text-[10px]">•</span>
-                  <span className="text-gray-600 text-[10px]">{lineCount} lines</span>
+                  <span className="text-gray-600 text-[10px]">{displayPayloadString.split('\n').length} lines</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -270,7 +268,7 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
                 <div className="flex min-h-full">
                   {/* Line numbers */}
                   <div className="sticky left-0 shrink-0 bg-[#0A0E11] border-r border-white/[0.04] select-none">
-                    {payloadString.split('\\n').map((_, i) => (
+                    {displayPayloadString.split('\n').map((_, i) => (
                       <div key={i} className="px-3 text-right text-gray-700 text-[11px] font-mono leading-[1.6]">
                         {i + 1}
                       </div>
@@ -279,8 +277,9 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
                   {/* Code */}
                   <pre className="flex-1 px-4 py-0 text-[11px] font-mono leading-[1.6] text-gray-300 whitespace-pre overflow-x-auto">
                     <code
+                      className="text-[11px] font-mono leading-relaxed"
                       dangerouslySetInnerHTML={{
-                        __html: highlightSyntax(payloadString, 'json'),
+                        __html: highlightSyntax(displayPayloadString, 'json'),
                       }}
                     />
                   </pre>
@@ -290,17 +289,17 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
           </div>
 
           {/* ─── Footer ─── */}
-          <div className="px-6 py-3 border-t border-white/[0.06] flex items-center justify-between shrink-0">
-            <p className="text-gray-600 text-[10px]">
-              Ready to deploy? Download for backtesting or publish to cloud.
-            </p>
-            <div className="flex items-center gap-3">
+          <div className="px-6 py-4 border-t border-white/[0.06] flex items-center justify-between bg-black/40 shrink-0">
+            <span className="text-gray-500 text-[10px]">
+              Ready to deploy? Download preview or publish to cloud.
+            </span>
+            <div className="flex items-center gap-2">
               <button
-                onClick={handleDownloadFyd}
+                onClick={handleDownloadJson}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.04] border border-white/[0.06] text-white text-[11px] font-medium hover:bg-white/[0.08] transition-all"
               >
                 <Download size={14} className="text-gray-400" />
-                Download .fyd
+                Download JSON
               </button>
               <button
                 onClick={handleSaveToDatabase}

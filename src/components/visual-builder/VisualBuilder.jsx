@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
   Save, FolderOpen, Trash2, ZoomIn, ZoomOut, Maximize2,
-  Undo2, Code
+  Undo2, Code, User, LogOut
 } from 'lucide-react';
+import CryptoJS from 'crypto-js';
 import ExportModal from './ExportModal';
 import LoginModal from './LoginModal';
 import NodeLibrary from './NodeLibrary';
@@ -16,6 +17,52 @@ const VisualBuilder = () => {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [token, setToken] = useState(() => localStorage.getItem('fydblock_token'));
+  const [user, setUser] = useState(() => {
+    try {
+      const stored = localStorage.getItem('fydblock_user');
+      return stored ? JSON.parse(stored) : null;
+    } catch { return null; }
+  });
+  
+  const fileInputRef = useRef(null);
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const isFyd = file.name.endsWith('.fyd');
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        let rawContent = event.target.result;
+        
+        // If it's a .fyd file, we must decrypt it first
+        if (isFyd) {
+          const FYDBLOCK_SECRET_KEY = 'FYDBLOCK_BACKTEST_SECRET_2026';
+          const bytes = CryptoJS.AES.decrypt(rawContent, FYDBLOCK_SECRET_KEY);
+          rawContent = bytes.toString(CryptoJS.enc.Utf8);
+          if (!rawContent) {
+            throw new Error("Decryption failed. Invalid or corrupted .fyd file.");
+          }
+        }
+
+        const json = JSON.parse(rawContent);
+        const success = state.loadStrategyFromJson(json);
+        if (success) {
+          alert('Strategy successfully loaded from file!');
+        } else {
+          alert('Invalid strategy file format.');
+        }
+      } catch (err) {
+        alert('Failed to parse the file. Please ensure it is a valid .json or .fyd file.');
+        console.error(err);
+      }
+    };
+    reader.readAsText(file);
+    // Reset input so the same file can be selected again
+    e.target.value = null;
+  };
 
   // Try to load saved strategy on mount
   useEffect(() => {
@@ -56,11 +103,17 @@ const VisualBuilder = () => {
           </div>
 
           <div className="flex items-center gap-1">
-            <ToolbarButton icon={Save} label="Save" onClick={() => { state.saveStrategy(); alert('Strategy saved locally!'); }} accent />
-            <ToolbarButton icon={FolderOpen} label="Load" onClick={() => {
-              const success = state.loadStrategy();
-              if (!success) alert('No saved strategy found in your browser. Please save one first!');
-            }} />
+            <ToolbarButton icon={Save} label="Save" onClick={state.saveStrategy} accent />
+            
+            <input 
+              type="file" 
+              accept=".json,.fyd" 
+              className="hidden" 
+              ref={fileInputRef} 
+              onChange={handleFileUpload} 
+            />
+            <ToolbarButton icon={FolderOpen} label="Load" onClick={() => fileInputRef.current.click()} />
+            
             <ToolbarButton icon={Trash2} label="Clear" onClick={() => {
               if (window.confirm('Clear the entire canvas?')) state.clearCanvas();
             }} danger />
@@ -76,10 +129,35 @@ const VisualBuilder = () => {
           </div>
 
           {/* Right: Export button */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center">
+            {user ? (
+              <div className="flex items-center gap-3 ml-4 pl-4 border-l border-white/[0.06]">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-[#00FF9D]/10 flex items-center justify-center border border-[#00FF9D]/20">
+                    <User size={12} className="text-[#00FF9D]" />
+                  </div>
+                  <span className="text-gray-300 text-[11px] font-bold">
+                    {user.full_name || user.slug || user.email?.split('@')[0]}
+                  </span>
+                </div>
+                <button
+                  onClick={() => {
+                    localStorage.removeItem('fydblock_token');
+                    localStorage.removeItem('fydblock_user');
+                    setToken(null);
+                    setUser(null);
+                  }}
+                  className="p-1.5 hover:bg-red-500/10 rounded-lg text-gray-500 hover:text-red-400 transition-colors"
+                  title="Log out"
+                >
+                  <LogOut size={14} />
+                </button>
+              </div>
+            ) : null}
+            
             <button
               onClick={() => setExportModalOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#00FF9D]/10 border border-[#00FF9D]/20 text-[#00FF9D] text-[11px] font-bold hover:bg-[#00FF9D]/15 transition-all shadow-[0_0_15px_rgba(0,255,157,0.1)]"
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#00FF9D]/10 border border-[#00FF9D]/20 text-[#00FF9D] text-[11px] font-bold hover:bg-[#00FF9D]/15 transition-all shadow-[0_0_15px_rgba(0,255,157,0.1)] ml-4"
             >
               <Code size={12} />
               Publish Bot
@@ -139,10 +217,15 @@ const VisualBuilder = () => {
         <LoginModal
           isOpen={loginModalOpen}
           onClose={() => setLoginModalOpen(false)}
-          onLoginSuccess={(newToken) => {
+          onLoginSuccess={(newToken, newUser) => {
             setToken(newToken);
+            setUser(newUser);
             localStorage.setItem('fydblock_token', newToken);
+            if (newUser) {
+              localStorage.setItem('fydblock_user', JSON.stringify(newUser));
+            }
             setLoginModalOpen(false);
+            alert('Successfully authenticated!');
           }}
         />
       </div>

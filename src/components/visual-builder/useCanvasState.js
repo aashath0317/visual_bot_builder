@@ -134,10 +134,22 @@ export const useCanvasState = () => {
     setConnecting(null);
   }, []);
 
-  // Save to localStorage
+  // Save to localStorage and trigger file download
   const saveStrategy = useCallback(() => {
     const data = { name: strategyName, nodes, connections };
     localStorage.setItem('fydblock_strategy', JSON.stringify(data));
+
+    // Trigger file download
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeName = strategyName ? strategyName.replace(/[^a-z0-9]/gi, '_').toLowerCase() : 'strategy';
+    a.download = `${safeName}_workspace.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }, [strategyName, nodes, connections]);
 
   // Load from localStorage
@@ -151,6 +163,38 @@ export const useCanvasState = () => {
       setConnections(data.connections || []);
       // Update counter to avoid ID collisions
       const maxId = (data.nodes || []).reduce((max, n) => {
+        const num = parseInt(n.id.replace('node-', ''));
+        return num > max ? num : max;
+      }, 0);
+      nodeIdCounter = maxId + 1;
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  // Load from a parsed JSON object (from file upload)
+  const loadStrategyFromJson = useCallback((data) => {
+    try {
+      setStrategyName(data.name || 'Imported Strategy');
+      
+      // If the JSON is the full .fyd payload, extract the graph
+      let nodesToLoad = [];
+      let connectionsToLoad = [];
+      
+      if (data.graph && Array.isArray(data.graph.nodes)) {
+        nodesToLoad = data.graph.nodes;
+        connectionsToLoad = data.graph.connections || [];
+      } else {
+        // Otherwise, assume it's a raw state export
+        nodesToLoad = data.nodes || [];
+        connectionsToLoad = data.connections || [];
+      }
+
+      setNodes(nodesToLoad);
+      setConnections(connectionsToLoad);
+      
+      const maxId = nodesToLoad.reduce((max, n) => {
         const num = parseInt(n.id.replace('node-', ''));
         return num > max ? num : max;
       }, 0);
@@ -175,7 +219,7 @@ export const useCanvasState = () => {
     selectNode, setSelection, setSelectedNodeIds,
     addNode, moveNode, updateNodesPosition, deleteNode, deleteNodes, updateNodeConfig,
     startConnect, finishConnect, cancelConnect, deleteConnection,
-    clearCanvas, saveStrategy, loadStrategy,
+    clearCanvas, saveStrategy, loadStrategy, loadStrategyFromJson,
     zoomIn, zoomOut, resetZoom,
   };
 };
