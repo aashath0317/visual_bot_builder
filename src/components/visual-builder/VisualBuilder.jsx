@@ -5,6 +5,7 @@ import {
   Undo2, Code
 } from 'lucide-react';
 import ExportModal from './ExportModal';
+import LoginModal from './LoginModal';
 import NodeLibrary from './NodeLibrary';
 import Canvas from './Canvas';
 import PropertiesPanel from './PropertiesPanel';
@@ -13,6 +14,8 @@ import { useCanvasState } from './useCanvasState';
 const VisualBuilder = () => {
   const state = useCanvasState();
   const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [token, setToken] = useState(() => localStorage.getItem('fydblock_token'));
 
   // Try to load saved strategy on mount
   useEffect(() => {
@@ -52,10 +55,12 @@ const VisualBuilder = () => {
             />
           </div>
 
-          {/* Center: Action buttons */}
           <div className="flex items-center gap-1">
-            <ToolbarButton icon={Save} label="Save" onClick={state.saveStrategy} accent />
-            <ToolbarButton icon={FolderOpen} label="Load" onClick={state.loadStrategy} />
+            <ToolbarButton icon={Save} label="Save" onClick={() => { state.saveStrategy(); alert('Strategy saved locally!'); }} accent />
+            <ToolbarButton icon={FolderOpen} label="Load" onClick={() => {
+              const success = state.loadStrategy();
+              if (!success) alert('No saved strategy found in your browser. Please save one first!');
+            }} />
             <ToolbarButton icon={Trash2} label="Clear" onClick={() => {
               if (window.confirm('Clear the entire canvas?')) state.clearCanvas();
             }} danger />
@@ -126,6 +131,19 @@ const VisualBuilder = () => {
           nodes={state.nodes}
           connections={state.connections}
           strategyName={state.strategyName}
+          token={token}
+          onRequireLogin={() => setLoginModalOpen(true)}
+        />
+
+        {/* Login Modal */}
+        <LoginModal
+          isOpen={loginModalOpen}
+          onClose={() => setLoginModalOpen(false)}
+          onLoginSuccess={(newToken) => {
+            setToken(newToken);
+            localStorage.setItem('fydblock_token', newToken);
+            setLoginModalOpen(false);
+          }}
         />
       </div>
     </>

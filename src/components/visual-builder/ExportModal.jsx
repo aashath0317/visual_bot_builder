@@ -60,7 +60,7 @@ const highlightSyntax = (code, language) => {
 };
 
 // ─── Export Modal Component ───
-const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName }) => {
+const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token, onRequireLogin }) => {
   const [copied, setCopied] = useState(false);
   const [generatedData, setGeneratedData] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -112,15 +112,18 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName }) => {
 
   // Mock Save to Database (unencrypted)
   const handleSaveToDatabase = async () => {
+    if (!token) {
+      onRequireLogin();
+      return;
+    }
+
     setIsSaving(true);
     try {
-      // Assuming a standard Fydblock backend layout running on port 5000 or similar
-      const token = localStorage.getItem('token'); // standard jwt token storage
-      const response = await fetch('http://localhost:5000/api/bot', {
+      const response = await fetch('http://localhost:5000/api/user/bot/visual', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` })
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
           name: rawPayload.metadata.name,
