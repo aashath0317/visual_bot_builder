@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
   Save, FolderOpen, Trash2, ZoomIn, ZoomOut, Maximize2,
-  Undo2, Code, User, LogOut
+  Undo2, Code, User, LogOut, AlertCircle
 } from 'lucide-react';
 import CryptoJS from 'crypto-js';
 import ExportModal from './ExportModal';
@@ -23,6 +23,12 @@ const VisualBuilder = () => {
       return stored ? JSON.parse(stored) : null;
     } catch { return null; }
   });
+  const [toast, setToast] = useState(null); // { message: string, type: 'success' | 'error' }
+  
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 4000);
+  };
   
   const fileInputRef = useRef(null);
 
@@ -219,6 +225,7 @@ const VisualBuilder = () => {
           strategyName={state.strategyName}
           token={token}
           onRequireLogin={() => setLoginModalOpen(true)}
+          showToast={showToast}
         />
 
         {/* Login Modal */}
@@ -233,9 +240,25 @@ const VisualBuilder = () => {
               localStorage.setItem('fydblock_user', JSON.stringify(newUser));
             }
             setLoginModalOpen(false);
-            alert('Successfully authenticated!');
+            showToast('Successfully authenticated!');
           }}
         />
+
+        {/* Toast Notification */}
+        {toast && (
+          <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] border text-sm font-bold px-6 py-3 rounded-full animate-in slide-in-from-bottom-5 fade-in flex items-center gap-2 shadow-xl ${
+            toast.type === 'error' 
+              ? 'bg-red-500/10 border-red-500/25 text-red-400' 
+              : 'bg-[#00FF9D]/10 border-[#00FF9D]/25 text-[#00FF9D]'
+          }`}>
+            {toast.type === 'error' ? (
+              <AlertCircle size={16} />
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            )}
+            {toast.message}
+          </div>
+        )}
       </div>
     </>
   );

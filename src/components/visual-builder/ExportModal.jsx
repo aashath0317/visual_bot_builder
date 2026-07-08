@@ -60,7 +60,16 @@ const highlightSyntax = (code, language) => {
 };
 
 // ─── Export Modal Component ───
-const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token, onRequireLogin }) => {
+const ExportModal = ({ 
+  isOpen, 
+  onClose, 
+  nodes, 
+  connections, 
+  strategyName, 
+  token, 
+  onRequireLogin,
+  showToast
+}) => {
   const [copied, setCopied] = useState(false);
   const [generatedData, setGeneratedData] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -136,12 +145,12 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
         throw new Error(`Failed to save: ${response.statusText}`);
       }
       
-      alert('Strategy successfully published to your Fydblock account!');
+      showToast('Strategy successfully published to your Fydblock account!', 'success');
       onClose();
     } catch (error) {
       console.error("Publish to database error:", error);
       // For the sake of demonstration if backend is down:
-      alert(`Simulated Publish Success! (API call failed: ${error.message})\n\nIn production, this payload is sent to the backend database.`);
+      showToast(`Publish simulated (API failed: ${error.message})`, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -294,6 +303,13 @@ const ExportModal = ({ isOpen, onClose, nodes, connections, strategyName, token,
               Ready to deploy? Download preview or publish to cloud.
             </span>
             <div className="flex items-center gap-2">
+              <button
+                onClick={handleCopy}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/[0.05] hover:bg-white/[0.1] text-gray-400 hover:text-white text-[10px] font-bold transition-colors uppercase tracking-wider"
+              >
+                {copied ? <Check size={12} className="text-[#00FF9D]" /> : <Copy size={12} />}
+                {copied ? <span className="text-[#00FF9D]">Copied</span> : <span>Copy JSON</span>}
+              </button>
               <button
                 onClick={handleDownloadJson}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.04] border border-white/[0.06] text-white text-[11px] font-medium hover:bg-white/[0.08] transition-all"
