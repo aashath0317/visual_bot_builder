@@ -430,7 +430,12 @@ const generateBotPy = (nodes, connections, strategyName) => {
     }
   });
 
-  const strategyCode = codeBlocks.join('\n\n');
+  // Node blocks are written at 4-space depth; the tick loop body (while → try) sits at 16
+  const strategyCode = codeBlocks
+    .join('\n\n')
+    .split('\n')
+    .map(line => (line.trim() ? ' '.repeat(12) + line : line))
+    .join('\n');
 
   // Determine the loop interval from DCA nodes if present
   const dcaNode = nodes.find(n => n.type === 'dca_accumulate');
