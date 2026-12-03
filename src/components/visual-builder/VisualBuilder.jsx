@@ -86,7 +86,6 @@ const VisualBuilder = () => {
       <div className="h-screen w-screen bg-[#0A0F12] text-white font-sans flex flex-col overflow-hidden selection:bg-[#00FF9D] selection:text-black relative z-0">
         
         {/* Background Depth Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#00FF9D] opacity-[0.02] blur-[120px] rounded-full pointer-events-none -z-10" />
 
         {/* ─── Top Toolbar ─── */}
         <div className="h-16 flex items-center justify-between px-6 bg-[#0E1418]/90 backdrop-blur-xl border-b border-white/[0.06] shadow-sm shrink-0 z-50">
@@ -171,7 +170,7 @@ const VisualBuilder = () => {
             
             <button
               onClick={() => setExportModalOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#00FF9D]/10 border border-[#00FF9D]/20 text-[#00FF9D] text-[11px] font-bold hover:bg-[#00FF9D]/15 transition-all shadow-[0_0_15px_rgba(0,255,157,0.1)] ml-4"
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#00FF9D]/10 border border-[#00FF9D]/20 text-[#00FF9D] text-[11px] font-bold hover:bg-[#00FF9D]/15 transition-all ml-4"
             >
               <Code size={12} />
               Publish Bot

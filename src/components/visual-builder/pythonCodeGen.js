@@ -94,34 +94,34 @@ const nodeGenerators = {
   price_feed: (node, _connections, _nodeMap) => {
     const v = varName(node);
     return [
-      `    # ─── Price Feed: ${node.config.pair} on ${node.config.exchange} ───`,
+      `    # Price Feed: ${node.config.pair} on ${node.config.exchange}`,
       `    ticker = await exchange.watch_ticker(CONFIG["pair"])`,
       `    ${v} = ticker["last"]`,
       `    ohlcv = await exchange.fetch_ohlcv(CONFIG["pair"], CONFIG.get("timeframe", "1m"), limit=100)`,
       `    df = pd.DataFrame(ohlcv, columns=["timestamp", "open", "high", "low", "close", "volume"])`,
       `    close_prices = df["close"]`,
-      `    logging.info(f"📊 {CONFIG['pair']} Price: {${v}}")`,
+      `    logging.info(f"{CONFIG['pair']} Price: {${v}}")`,
     ];
   },
 
   order_book: (node, _connections, _nodeMap) => {
     const v = varName(node);
     return [
-      `    # ─── Order Book: ${node.config.pair} ───`,
+      `    # Order Book: ${node.config.pair}`,
       `    order_book_data = await exchange.watch_order_book(CONFIG["pair"], limit=${node.config.depth || 20})`,
       `    ${v}_bids = order_book_data["bids"]`,
       `    ${v}_asks = order_book_data["asks"]`,
-      `    logging.info(f"📖 Order Book: {len(${v}_bids)} bids, {len(${v}_asks)} asks")`,
+      `    logging.info(f"Order Book: {len(${v}_bids)} bids, {len(${v}_asks)} asks")`,
     ];
   },
 
   wallet_balance: (node, _connections, _nodeMap) => {
     const v = varName(node);
     return [
-      `    # ─── Wallet Balance ───`,
+      `    # Wallet Balance`,
       `    balance_data = await exchange.fetch_balance()`,
       `    ${v} = float(balance_data.get("${node.config.currency}", {}).get("free", 0.0))`,
-      `    logging.info(f"💰 ${node.config.currency} Balance: {${v}}")`,
+      `    logging.info(f"${node.config.currency} Balance: {${v}}")`,
     ];
   },
 
@@ -130,13 +130,13 @@ const nodeGenerators = {
     const v = varName(node);
     const input = getInputVar(node, 'price', connections, nodeMap);
     return [
-      `    # ─── RSI (Period: ${node.config.period}) ───`,
+      `    # RSI (Period: ${node.config.period})`,
       `    if len(close_prices) >= ${node.config.period}:`,
       `        rsi_indicator = ta.momentum.RSIIndicator(close_prices, window=${node.config.period})`,
       `        ${v} = rsi_indicator.rsi().iloc[-1]`,
       `    else:`,
       `        ${v} = 50.0  # Default neutral`,
-      `    logging.info(f"📈 RSI({${node.config.period}}): {${v}:.2f}")`,
+      `    logging.info(f"RSI({${node.config.period}}): {${v}:.2f}")`,
     ];
   },
 
@@ -151,20 +151,20 @@ const nodeGenerators = {
     const methodName = maType === 'EMA' ? 'ema_indicator' : maType === 'WMA' ? 'wma_indicator' : 'sma_indicator';
 
     return [
-      `    # ─── ${maType} (Period: ${node.config.period}) ───`,
+      `    # ${maType} (Period: ${node.config.period})`,
       `    if len(close_prices) >= ${node.config.period}:`,
       `        ma_calc = ${indicatorClass}(close_prices, window=${node.config.period})`,
       `        ${v} = ma_calc.${methodName}().iloc[-1]`,
       `    else:`,
       `        ${v} = close_prices.iloc[-1] if len(close_prices) > 0 else 0.0`,
-      `    logging.info(f"📉 ${maType}({${node.config.period}}): {${v}:.2f}")`,
+      `    logging.info(f"${maType}({${node.config.period}}): {${v}:.2f}")`,
     ];
   },
 
   macd: (node, connections, nodeMap) => {
     const v = varName(node);
     return [
-      `    # ─── MACD (${node.config.fast}/${node.config.slow}/${node.config.signal}) ───`,
+      `    # MACD (${node.config.fast}/${node.config.slow}/${node.config.signal})`,
       `    if len(close_prices) >= ${node.config.slow}:`,
       `        macd_calc = ta.trend.MACD(close_prices, window_fast=${node.config.fast}, window_slow=${node.config.slow}, window_sign=${node.config.signal})`,
       `        ${v}_macd = macd_calc.macd().iloc[-1]`,
@@ -172,14 +172,14 @@ const nodeGenerators = {
       `        ${v}_histogram = macd_calc.macd_diff().iloc[-1]`,
       `    else:`,
       `        ${v}_macd = ${v}_signal = ${v}_histogram = 0.0`,
-      `    logging.info(f"📊 MACD: {${v}_macd:.4f} | Signal: {${v}_signal:.4f} | Hist: {${v}_histogram:.4f}")`,
+      `    logging.info(f"MACD: {${v}_macd:.4f} | Signal: {${v}_signal:.4f} | Hist: {${v}_histogram:.4f}")`,
     ];
   },
 
   bollinger: (node, connections, nodeMap) => {
     const v = varName(node);
     return [
-      `    # ─── Bollinger Bands (Period: ${node.config.period}, StdDev: ${node.config.stdDev}) ───`,
+      `    # Bollinger Bands (Period: ${node.config.period}, StdDev: ${node.config.stdDev})`,
       `    if len(close_prices) >= ${node.config.period}:`,
       `        bb_calc = ta.volatility.BollingerBands(close_prices, window=${node.config.period}, window_dev=${node.config.stdDev})`,
       `        ${v}_upper = bb_calc.bollinger_hband().iloc[-1]`,
@@ -187,7 +187,7 @@ const nodeGenerators = {
       `        ${v}_lower = bb_calc.bollinger_lband().iloc[-1]`,
       `    else:`,
       `        ${v}_upper = ${v}_middle = ${v}_lower = 0.0`,
-      `    logging.info(f"📊 Bollinger: Upper={${v}_upper:.2f} | Mid={${v}_middle:.2f} | Lower={${v}_lower:.2f}")`,
+      `    logging.info(f"Bollinger: Upper={${v}_upper:.2f} | Mid={${v}_middle:.2f} | Lower={${v}_lower:.2f}")`,
     ];
   },
 
@@ -198,16 +198,16 @@ const nodeGenerators = {
     const op = node.config.operator || '>';
     const val = node.config.value;
     return [
-      `    # ─── IF/THEN: ${condInput} ${op} ${val} ───`,
+      `    # IF/THEN: ${condInput} ${op} ${val}`,
       `    ${v}_true = False`,
       `    ${v}_false = False`,
       `    if ${condInput} is not None:`,
       `        if ${condInput} ${op} ${val}:`,
       `            ${v}_true = True`,
-      `            logging.info(f"✅ Condition TRUE: {${condInput}} ${op} ${val}")`,
+      `            logging.info(f"Condition TRUE: {${condInput}} ${op} ${val}")`,
       `        else:`,
       `            ${v}_false = True`,
-      `            logging.info(f"❌ Condition FALSE: {${condInput}} ${op} ${val}")`,
+      `            logging.info(f"Condition FALSE: {${condInput}} ${op} ${val}")`,
     ];
   },
 
@@ -225,9 +225,9 @@ const nodeGenerators = {
 
     const nand = gate === 'nand';
     return [
-      `    # ─── ${node.config.gate} Gate ───`,
+      `    # ${node.config.gate} Gate`,
       `    ${v} = ${nand ? 'not ' : ''}(bool(${inputA}) ${pyOp} bool(${inputB}))`,
-      `    logging.info(f"🔀 ${node.config.gate}: {${inputA}} ${node.config.gate} {${inputB}} = {${v}}")`,
+      `    logging.info(f"${node.config.gate}: {${inputA}} ${node.config.gate} {${inputB}} = {${v}}")`,
     ];
   },
 
@@ -235,7 +235,7 @@ const nodeGenerators = {
     const v = varName(node);
     const input = getInputVar(node, 'value', connections, nodeMap);
     return [
-      `    # ─── Threshold: ${node.config.threshold} ───`,
+      `    # Threshold: ${node.config.threshold}`,
       `    ${v}_above = False`,
       `    ${v}_below = False`,
       `    if ${input} is not None:`,
@@ -243,7 +243,7 @@ const nodeGenerators = {
       `            ${v}_above = True`,
       `        else:`,
       `            ${v}_below = True`,
-      `    logging.info(f"📏 Threshold({${node.config.threshold}}): value={${input}}, above={${v}_above}")`,
+      `    logging.info(f"Threshold({${node.config.threshold}}): value={${input}}, above={${v}_above}")`,
     ];
   },
 
@@ -253,11 +253,11 @@ const nodeGenerators = {
     const inputB = getInputVar(node, 'b', connections, nodeMap);
     const op = node.config.operator || '>';
     return [
-      `    # ─── Compare: A ${op} B ───`,
+      `    # Compare: A ${op} B`,
       `    ${v} = False`,
       `    if ${inputA} is not None and ${inputB} is not None:`,
       `        ${v} = (${inputA} ${op} ${inputB})`,
-      `    logging.info(f"⚖️ Compare: {${inputA}} ${op} {${inputB}} = {${v}}")`,
+      `    logging.info(f"Compare: {${inputA}} ${op} {${inputB}} = {${v}}")`,
     ];
   },
 
@@ -268,11 +268,11 @@ const nodeGenerators = {
     const amount = node.config.amount;
     const unit = node.config.unit || 'USDT';
     return [
-      `    # ─── Market Buy (${amount} ${unit}) ───`,
+      `    # Market Buy (${amount} ${unit})`,
       `    ${v} = None`,
       `    if ${trigger}:`,
       `        if DRY_RUN:`,
-      `            logging.info(f"🧪 [DRY RUN] Would MARKET BUY ${amount} ${unit} of {CONFIG['pair']}")`,
+      `            logging.info(f"[DRY RUN] Would MARKET BUY ${amount} ${unit} of {CONFIG['pair']}")`,
       `            ${v} = {"id": "dry_run", "status": "simulated"}`,
       `        else:`,
       `            try:`,
@@ -285,9 +285,9 @@ const nodeGenerators = {
           ? `                balance = await exchange.fetch_balance()\n                available = float(balance.get(CONFIG["pair"].split("/")[1], {}).get("free", 0))\n                buy_amount = (available * ${amount} / 100) / (await exchange.fetch_ticker(CONFIG["pair"]))["last"]`
           : `                buy_amount = ${amount}`),
       `                ${v} = await exchange.create_market_buy_order(CONFIG["pair"], buy_amount)`,
-      `                logging.info(f"✅ MARKET BUY executed: {${v}}")`,
+      `                logging.info(f"MARKET BUY executed: {${v}}")`,
       `            except Exception as e:`,
-      `                logging.error(f"❌ Market Buy failed: {e}")`,
+      `                logging.error(f"Market Buy failed: {e}")`,
     ];
   },
 
@@ -297,20 +297,20 @@ const nodeGenerators = {
     const amount = node.config.amount;
     const price = node.config.price;
     return [
-      `    # ─── Limit Sell (${amount} @ ${price || 'market'}) ───`,
+      `    # Limit Sell (${amount} @ ${price || 'market'})`,
       `    ${v} = None`,
       `    if ${trigger}:`,
       `        if DRY_RUN:`,
-      `            logging.info(f"🧪 [DRY RUN] Would LIMIT SELL ${amount} of {CONFIG['pair']} @ ${price || 'market price'}")`,
+      `            logging.info(f"[DRY RUN] Would LIMIT SELL ${amount} of {CONFIG['pair']} @ ${price || 'market price'}")`,
       `            ${v} = {"id": "dry_run", "status": "simulated"}`,
       `        else:`,
       `            try:`,
       `                sell_price = ${price || 0} if ${price || 0} > 0 else (await exchange.fetch_ticker(CONFIG["pair"]))["last"]`,
       `                sell_amount = ${amount} / sell_price if "${node.config.unit}" == "USDT" else ${amount}`,
       `                ${v} = await exchange.create_limit_sell_order(CONFIG["pair"], sell_amount, sell_price)`,
-      `                logging.info(f"✅ LIMIT SELL placed: {${v}}")`,
+      `                logging.info(f"LIMIT SELL placed: {${v}}")`,
       `            except Exception as e:`,
-      `                logging.error(f"❌ Limit Sell failed: {e}")`,
+      `                logging.error(f"Limit Sell failed: {e}")`,
     ];
   },
 
@@ -318,20 +318,20 @@ const nodeGenerators = {
     const v = varName(node);
     const trigger = getInputVar(node, 'trigger', connections, nodeMap);
     return [
-      `    # ─── DCA Accumulate (${node.config.amount} USDT every ${node.config.interval}) ───`,
+      `    # DCA Accumulate (${node.config.amount} USDT every ${node.config.interval})`,
       `    ${v} = None`,
       `    if ${trigger}:`,
       `        if DRY_RUN:`,
-      `            logging.info(f"🧪 [DRY RUN] Would DCA BUY ${node.config.amount} USDT of {CONFIG['pair']}")`,
+      `            logging.info(f"[DRY RUN] Would DCA BUY ${node.config.amount} USDT of {CONFIG['pair']}")`,
       `            ${v} = {"id": "dry_run", "status": "simulated"}`,
       `        else:`,
       `            try:`,
       `                current_price = (await exchange.fetch_ticker(CONFIG["pair"]))["last"]`,
       `                dca_amount = ${node.config.amount} / current_price`,
       `                ${v} = await exchange.create_market_buy_order(CONFIG["pair"], dca_amount)`,
-      `                logging.info(f"✅ DCA BUY executed: {${v}}")`,
+      `                logging.info(f"DCA BUY executed: {${v}}")`,
       `            except Exception as e:`,
-      `                logging.error(f"❌ DCA Buy failed: {e}")`,
+      `                logging.error(f"DCA Buy failed: {e}")`,
     ];
   },
 
@@ -339,7 +339,7 @@ const nodeGenerators = {
     const v = varName(node);
     const trigger = getInputVar(node, 'trigger', connections, nodeMap);
     return [
-      `    # ─── Stop Loss (${node.config.percentage}% drop) ───`,
+      `    # Stop Loss (${node.config.percentage}% drop)`,
       `    ${v} = None`,
       `    if ${trigger}:`,
       `        if not hasattr(run_strategy, "_entry_price") or run_strategy._entry_price is None:`,
@@ -348,7 +348,7 @@ const nodeGenerators = {
       `        drop_pct = ((run_strategy._entry_price - current) / run_strategy._entry_price) * 100`,
       `        if drop_pct >= ${node.config.percentage}:`,
       `            if DRY_RUN:`,
-      `                logging.warning(f"🧪 [DRY RUN] STOP LOSS triggered! Price dropped {drop_pct:.2f}%")`,
+      `                logging.warning(f"[DRY RUN] STOP LOSS triggered! Price dropped {drop_pct:.2f}%")`,
       `            else:`,
       `                try:`,
       `                    balance = await exchange.fetch_balance()`,
@@ -356,11 +356,11 @@ const nodeGenerators = {
       `                    crypto_balance = float(balance.get(base, {}).get("free", 0))`,
       `                    if crypto_balance > 0:`,
       `                        ${v} = await exchange.create_market_sell_order(CONFIG["pair"], crypto_balance)`,
-      `                        logging.warning(f"🛑 STOP LOSS executed! Sold {crypto_balance} {base}")`,
+      `                        logging.warning(f"STOP LOSS executed! Sold {crypto_balance} {base}")`,
       `                except Exception as e:`,
-      `                    logging.error(f"❌ Stop Loss execution failed: {e}")`,
+      `                    logging.error(f"Stop Loss execution failed: {e}")`,
       `        else:`,
-      `            logging.debug(f"📊 Stop Loss check: {drop_pct:.2f}% (threshold: ${node.config.percentage}%)")`,
+      `            logging.debug(f"Stop Loss check: {drop_pct:.2f}% (threshold: ${node.config.percentage}%)")`,
     ];
   },
 };
@@ -426,7 +426,7 @@ const generateBotPy = (nodes, connections, strategyName) => {
       const lines = generator(node, connections, nodeMap);
       codeBlocks.push(lines.join('\n'));
     } else {
-      codeBlocks.push(`    # ⚠ Unknown node type: ${node.type}`);
+      codeBlocks.push(`    # Unknown node type: ${node.type}`);
     }
   });
 
@@ -445,14 +445,14 @@ const generateBotPy = (nodes, connections, strategyName) => {
   return `#!/usr/bin/env python3
 """
 ${strategyName || 'Fydblock Strategy'}
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+=======================================
 Auto-generated by Fydblock Visual Bot Builder
 Architecture based on the Fydblock Grid Trading Bot EA
 
-⚠ DISCLAIMER: This bot trades real cryptocurrency.
+WARNING: This bot trades real cryptocurrency.
    Always test with paper_trading mode first.
    Past performance does not guarantee future results.
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+=======================================
 """
 
 import asyncio
@@ -464,7 +464,7 @@ from datetime import datetime
 
 from dotenv import load_dotenv
 
-# ─── Load Environment Variables ───
+# Load Environment Variables
 env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 load_dotenv(dotenv_path=env_path)
 
@@ -473,12 +473,12 @@ try:
     import pandas as pd
     import ta
 except ImportError as e:
-    print(f"❌ Missing dependency: {e}")
+    print(f"Missing dependency: {e}")
     print("   Run: pip install -r requirements.txt")
     sys.exit(1)
 
 
-# ─── Logging Setup ───
+# Logging Setup
 def setup_logging(log_level: str = "INFO"):
     logging.basicConfig(
         level=getattr(logging, log_level.upper(), logging.INFO),
@@ -491,14 +491,14 @@ def setup_logging(log_level: str = "INFO"):
     )
 
 
-# ─── Load Config ───
+# Load Config
 def load_config(config_path: str = "config.json") -> dict:
     config_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), config_path)
     with open(config_file) as f:
         return json.load(f)
 
 
-# ─── Exchange Setup (matches Fydblock LiveExchangeService pattern) ───
+# Exchange Setup (matches Fydblock LiveExchangeService pattern)
 def initialize_exchange(config: dict):
     exchange_name = config["exchange"]["name"].lower()
     api_key = os.getenv("EXCHANGE_API_KEY")
@@ -506,7 +506,7 @@ def initialize_exchange(config: dict):
     password = os.getenv("EXCHANGE_PASSWORD")
 
     if not api_key or not secret_key:
-        logging.error("❌ API Key or Secret missing. Set EXCHANGE_API_KEY and EXCHANGE_SECRET_KEY in .env")
+        logging.error("API Key or Secret missing. Set EXCHANGE_API_KEY and EXCHANGE_SECRET_KEY in .env")
         sys.exit(1)
 
     exchange_options = {
@@ -531,7 +531,7 @@ def initialize_exchange(config: dict):
 
     exchange_class = getattr(ccxtpro, exchange_name, None)
     if not exchange_class:
-        logging.error(f"❌ Unsupported exchange: {exchange_name}")
+        logging.error(f"Unsupported exchange: {exchange_name}")
         sys.exit(1)
 
     exchange = exchange_class(exchange_options)
@@ -553,14 +553,14 @@ def initialize_exchange(config: dict):
             exchange.set_sandbox_mode(True)
         else:
             exchange.set_sandbox_mode(True)
-        logging.info(f"🧪 Paper Trading mode enabled for {exchange_name}")
+        logging.info(f"Paper Trading mode enabled for {exchange_name}")
 
     return exchange
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# =======================================
 # STRATEGY LOGIC (Auto-generated from visual nodes)
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# =======================================
 async def run_strategy():
     """Main strategy loop — generated from Fydblock visual node graph."""
     CONFIG = load_config()
@@ -569,12 +569,12 @@ async def run_strategy():
     exchange = initialize_exchange(CONFIG)
     DRY_RUN = CONFIG["exchange"].get("trading_mode") == "paper_trading"
 
-    logging.info("━" * 50)
-    logging.info(f"🚀 Starting: ${strategyName || 'Fydblock Strategy'}")
+    logging.info("=" * 50)
+    logging.info(f"Starting: ${strategyName || 'Fydblock Strategy'}")
     logging.info(f"   Pair:     {CONFIG['pair']}")
     logging.info(f"   Exchange: {CONFIG['exchange']['name']}")
-    logging.info(f"   Mode:     {'🧪 Paper Trading' if DRY_RUN else '🔴 LIVE TRADING'}")
-    logging.info("━" * 50)
+    logging.info(f"   Mode:     {'Paper Trading' if DRY_RUN else 'LIVE TRADING'}")
+    logging.info("=" * 50)
 
     tick_count = 0
 
@@ -601,14 +601,14 @@ ${strategyCode}
             await exchange.close()
         except Exception:
             pass
-        logging.info("✅ Bot shutdown complete.")
+        logging.info("Bot shutdown complete.")
 
 
-# ─── Entry Point ───
+# Entry Point
 if __name__ == "__main__":
-    print("━" * 50)
+    print("=" * 50)
     print("  Fydblock Visual Bot — Python Export")
-    print("━" * 50)
+    print("=" * 50)
     asyncio.run(run_strategy())
 `;
 };
@@ -663,10 +663,10 @@ const generateConfigJson = (nodes, strategyName) => {
 
 // ─── Generate .env ───
 const generateEnvFile = () => {
-  return `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  return `# =======================================
 # Fydblock Bot — Environment Variables
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# ⚠ NEVER commit this file to version control!
+# =======================================
+# NEVER commit this file to version control!
 
 # Exchange API Credentials
 EXCHANGE_API_KEY=YOUR_API_KEY_HERE

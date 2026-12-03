@@ -191,7 +191,7 @@ const LoginModalContent = ({ isOpen, onClose, onLoginSuccess }) => {
                 </div>
               )}
 
-              <button type="submit" disabled={isLoading} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#00FF9D]/10 border border-[#00FF9D]/25 text-[#00FF9D] text-xs font-bold hover:bg-[#00FF9D]/20 transition-all shadow-[0_0_20px_rgba(0,255,157,0.1)] mt-2 disabled:opacity-50">
+              <button type="submit" disabled={isLoading} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#00FF9D]/10 border border-[#00FF9D]/25 text-[#00FF9D] text-xs font-bold hover:bg-[#00FF9D]/20 transition-all mt-2 disabled:opacity-50">
                 {isLoading ? 'Authenticating...' : <><LogIn size={14} /> Login to Publish</>}
               </button>
 
@@ -229,7 +229,7 @@ const LoginModalContent = ({ isOpen, onClose, onLoginSuccess }) => {
                 </div>
               )}
 
-              <button type="submit" disabled={isLoading || code2fa.length !== 6} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#00FF9D]/10 border border-[#00FF9D]/25 text-[#00FF9D] text-xs font-bold hover:bg-[#00FF9D]/20 transition-all shadow-[0_0_20px_rgba(0,255,157,0.1)] mt-2 disabled:opacity-50">
+              <button type="submit" disabled={isLoading || code2fa.length !== 6} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#00FF9D]/10 border border-[#00FF9D]/25 text-[#00FF9D] text-xs font-bold hover:bg-[#00FF9D]/20 transition-all mt-2 disabled:opacity-50">
                 {isLoading ? 'Verifying...' : 'Verify 2FA'}
               </button>
             </form>
@@ -250,7 +250,7 @@ const LoginModalContent = ({ isOpen, onClose, onLoginSuccess }) => {
                 </div>
               )}
 
-              <button type="submit" disabled={isLoading || verifyCode.length !== 6} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#00FF9D]/10 border border-[#00FF9D]/25 text-[#00FF9D] text-xs font-bold hover:bg-[#00FF9D]/20 transition-all shadow-[0_0_20px_rgba(0,255,157,0.1)] mt-2 disabled:opacity-50">
+              <button type="submit" disabled={isLoading || verifyCode.length !== 6} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#00FF9D]/10 border border-[#00FF9D]/25 text-[#00FF9D] text-xs font-bold hover:bg-[#00FF9D]/20 transition-all mt-2 disabled:opacity-50">
                 {isLoading ? 'Verifying...' : 'Verify Device'}
               </button>
             </form>

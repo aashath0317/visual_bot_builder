@@ -133,7 +133,7 @@ const PropertiesPanel = ({ selectedNode, selectedNodeIds = [], onUpdateConfig, o
           </button>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center px-6">
-          <div className="w-12 h-12 bg-[#00FF9D]/10 rounded-full flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(0,255,157,0.2)] border border-[#00FF9D]/20">
+          <div className="w-12 h-12 bg-[#00FF9D]/10 rounded-full flex items-center justify-center mb-4 border border-[#00FF9D]/20">
             <span className="text-[#00FF9D] font-bold text-lg">{selectedNodeIds.length}</span>
           </div>
           <h4 className="text-white font-bold text-sm mb-1">Nodes Selected</h4>

@@ -320,7 +320,7 @@ const ExportModal = ({
               <button
                 onClick={handleSaveToDatabase}
                 disabled={isSaving}
-                className="flex items-center gap-2 px-5 py-2 rounded-lg bg-[#00FF9D]/10 border border-[#00FF9D]/25 text-[#00FF9D] text-[11px] font-bold hover:bg-[#00FF9D]/20 transition-all shadow-[0_0_20px_rgba(0,255,157,0.1)] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-5 py-2 rounded-lg bg-[#00FF9D]/10 border border-[#00FF9D]/25 text-[#00FF9D] text-[11px] font-bold hover:bg-[#00FF9D]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Database size={14} />
                 {isSaving ? 'Publishing...' : 'Publish to Fydblock'}
